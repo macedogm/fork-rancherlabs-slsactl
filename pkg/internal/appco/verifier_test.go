@@ -100,11 +100,19 @@ func TestVerify(t *testing.T) {
 			image:   "rancher/appco-foo",
 			setup: func(m *upstreamMock) {
 				m.On("Verify", context.TODO(), vcFor(apKey), "rancher/appco-foo").Return(
-					errors.New(`upstream failure`))
+					errors.New(`first failure`))
 				m.On("Verify", context.TODO(), vcFor(storageKey), "rancher/appco-foo").Return(
-					errors.New(`upstream failure`))
+					errors.New(`second failure`))
 			},
-			wantErr: errors.New(`upstream failure`),
+			wantErr: errors.New("key " + apKey + ": first failure\nkey " + storageKey + ": second failure"),
+		},
+		{
+			name:    "First key success skips second key",
+			context: context.TODO(),
+			image:   "rancher/appco-foo",
+			setup: func(m *upstreamMock) {
+				m.On("Verify", context.TODO(), vcFor(apKey), "rancher/appco-foo").Return(nil).Once()
+			},
 		},
 		{
 			name:    "Fallback to second key",

@@ -78,6 +78,9 @@ func (v *Verifier) Verify(ctx context.Context, image string) error {
 			return nil
 		}
 		errs = append(errs, fmt.Errorf("key %s: %w", key, err))
+		if ctx.Err() != nil {
+			break
+		}
 	}
 
 	return errors.Join(errs...)
